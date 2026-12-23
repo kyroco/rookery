@@ -1,10 +1,14 @@
 if Code.ensure_loaded?(Plug) do
   defmodule Rookery.Plug do
     @moduledoc """
-    Answers 404 for a registered page or controller route whose app is not in the running release.
+    Gives a 404 (not found) response for a page or route whose app isn't in the running release.
 
-    It runs before Phoenix mounts the page, so a page whose module is not in the release never
-    reaches the router's call into it, which would otherwise crash every request.
+    The host's router has the pages and routes of every registered app, because it's compiled once for
+    all releases. In a release without one of those apps, the page's module doesn't exist, and opening
+    the page would crash. This plug runs first and answers with a 404 instead.
+
+    You don't need to add it yourself. `Rookery.Router` puts it in front of everything it adds to the
+    router.
     """
 
     @behaviour Plug

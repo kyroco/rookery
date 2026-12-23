@@ -12,8 +12,9 @@ defmodule Rookery.MixProject do
       start_permanent: Mix.env() == :prod,
       deps: deps(),
       description:
-        "One registration per app: an umbrella app brings its Phoenix pages, menu links " <>
-          "and settings to a host web app, and none of it shows when the app is not in the release.",
+        "For Phoenix umbrella projects where some apps are optional. Each app adds its own pages, " <>
+          "menu links, settings and jobs to your main web app, and you can leave the app out of a " <>
+          "release without changing any code.",
       package: package(),
       docs: docs(),
       source_url: "https://github.com/kyroco/rookery"

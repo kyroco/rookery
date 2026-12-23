@@ -1,32 +1,41 @@
 defmodule Rookery.Router do
   @moduledoc """
-  Writes registered pages into the host's router.
+  Adds the pages and routes of every registered app to the host's router.
 
-  Call `rookery_pages/1` inside a `live_session` of the host's router:
+  Call `rookery_pages/1` inside the `live_session` where the pages belong, and `rookery_routes/1`
+  inside the scope where the controller routes belong:
 
-      import Rookery.Router, only: [rookery_pages: 1]
+      import Rookery.Router, only: [rookery_pages: 1, rookery_routes: 1]
 
-      live_session :main, on_mount: [MyAppWeb.RequireSignIn] do
-        live "/account", AccountLive
-        rookery_pages(:main)
+      scope "/" do
+        pipe_through :browser
+
+        live_session :main, on_mount: [MyAppWeb.RequireSignIn] do
+          live "/account", MyAppWeb.AccountLive
+          rookery_pages(:main)
+        end
+
+        rookery_routes(:main)
       end
 
-  Every page registered to that `live_session` is written in, for every registered app, because
-  one build serves every release. Each page goes through `Rookery.Plug`, which answers 404 when its
-  app is not in the running release.
+  The router gets the pages and routes of all registered apps, because it's compiled once for every
+  release. When someone opens a page whose app isn't in the running release, `Rookery.Plug` gives a
+  404 response.
 
-  The host is compiled before the apps that depend on it, so the page modules do not exist yet
-  when the router compiles. The macro tells the compiler to expect them
-  (`@compile {:no_warn_undefined, ...}`), so a build that treats warnings as errors still passes.
+  The host is compiled before the other apps, so their page and controller modules don't exist yet
+  at that point. These macros tell the compiler to expect them, so you don't get warnings about
+  missing modules and a build with `--warnings-as-errors` still passes.
 
-  Registrations are read when the router compiles, so a change to one recompiles the router only
-  when the host's configuration changes; `mix compile --force` after editing a registration.
+  The router reads the registrations while it's being compiled. If you change a registration and a
+  new page or route doesn't show up, run `mix compile --force`.
   """
 
   @doc """
-  Writes in the controller routes registered to `scope`, inside the host's own `scope` block, so
-  each runs the host's pipeline for that scope and then `Rookery.Plug`, which answers 404 when the
-  route's app is not in the running release.
+  Adds the controller routes that apps registered for `scope`.
+
+  Call it inside one of the host's own `scope` blocks. A request goes through that scope's pipeline
+  first, so whatever the host checks there also protects these routes. When the route's app isn't in
+  the running release, `Rookery.Plug` gives a 404 response.
   """
   defmacro rookery_routes(scope) when is_atom(scope) do
     routes =
@@ -50,7 +59,13 @@ defmodule Rookery.Router do
     end
   end
 
-  @doc "Writes in the pages registered to `live_session`."
+  @doc """
+  Adds the pages that apps registered for `live_session`.
+
+  Call it inside the host's `live_session` with the same name. The pages then go through the same
+  sign-in checks as the host's other pages in it, and people can move between all of them without the
+  browser loading a new page.
+  """
   defmacro rookery_pages(live_session) when is_atom(live_session) do
     pages =
       for {_app, registration} <- Rookery.registered(),
