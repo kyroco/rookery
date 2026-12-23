@@ -1,32 +1,39 @@
 defmodule Rookery.Point do
   @moduledoc """
-  Points the host declares, and the check that holds every app's `provides` to them.
+  Checks, when the host starts, that apps have registered the modules the host is going to call.
 
-  A point is a name the host calls, declared once by the host under `config :rookery, :points`:
+  A point is a name that the host calls and that an app registers a module for. The host declares
+  its points in its config:
 
       config :rookery, :points,
-        checkout: [behaviour: MyHost.Checkout, stand_in: MyHost.Checkout.None],
+        report_builder: [behaviour: MyHost.ReportBuilder, stand_in: MyHost.ReportBuilder.None],
         payments: [behaviour: MyHost.Payments, required: true],
         account_deleted: [behaviour: MyHost.AccountDeleted, many: true]
 
-    * `:behaviour` - the module whose callbacks are every call the host makes at the point and
-      every answer it takes back. Each provider declares it with `@behaviour`, so the compiler
-      names a call the provider lacks.
-    * `:stand_in` - the module that answers when no app in the release fills the point. It
-      implements the same behaviour, so leaving an app out gives the stand-in's answer, never a
-      crash.
-    * `required: true` - in place of a stand-in: the release refuses to start when no app in it
-      fills the point.
-    * `many: true` - several apps may fill the point, and `Rookery.providers/1` returns them all.
-      With none, the host gets an empty list, so a stand-in is not needed.
+  An app registers its module under the same name:
 
-  An app's registration names a point it fills with `provides: [{name, module}]`. It can only
-  fill a point the host declares: a name the host does not declare is refused at start, so an app
-  cannot invent a point the host calls. `check!/1` runs these checks; call it when the host
-  starts.
+      config :rookery, :apps,
+        reports: [provides: [{:report_builder, Reports.Builder}]]
+
+  The host gets the module from `Rookery.point/1`, or from `Rookery.providers/1` when the point
+  allows several.
+
+  Each point has these options:
+
+    * `:behaviour` is the behaviour that lists the functions the host calls. The app's module has
+      to declare it with `@behaviour`, so the compiler warns you when a function is missing.
+    * `:stand_in` is a module of the host's own that answers when no app in the release has
+      registered one. It follows the same behaviour.
+    * `required: true` means that some app in the release has to register a module for this point.
+      You use it in place of a stand-in.
+    * `many: true` means that any number of apps can register a module for this point, including
+      none.
+
+  Call `check!/1` when the host starts. If an app registers a name that the host hasn't declared,
+  the check finds that too, so an app can't add a point that the host doesn't know about.
   """
 
-  @typedoc "One point the host declares."
+  @typedoc "The options of one point."
   @type declaration :: [
           behaviour: module(),
           stand_in: module(),
@@ -34,23 +41,31 @@ defmodule Rookery.Point do
           many: boolean()
         ]
 
-  @doc "Returns every point the host declares, in the order declared."
+  @doc "Returns every point the host declared, in the order they were declared."
   @spec declared() :: [{atom(), declaration()}]
   def declared, do: Application.get_env(:rookery, :points, [])
 
   @doc """
-  Checks the declared points and every registration's `provides` against them, and raises
-  `Rookery.PointError` naming every problem when there is one:
+  Checks every point the host declared and every module that apps registered.
 
-    * a point whose behaviour is not loaded, whose stand-in is missing or lacks a call, or that
-      has both or neither of a stand-in and `required: true` (a `many` point may have neither);
-    * a `provides` name the host does not declare, unless it is in the `:allow_undeclared` option;
-    * two registrations filling a point that is not `many`;
-    * a provider whose app is in the release but whose module is not loaded, does not declare the
-      point's behaviour, or lacks one of its calls;
-    * a required point no app in the release fills.
+  It returns `:ok` when everything is fine. If not, it raises a `Rookery.PointError` that lists all
+  of the problems. These are the problems it looks for:
 
-  Returns `:ok` when there is none.
+    * A point's behaviour isn't loaded, or isn't a behaviour.
+    * A point's stand-in isn't loaded, or is missing one of the behaviour's functions.
+    * A point has both a stand-in and `required: true`, or it has neither. A point with
+      `many: true` is allowed to have neither.
+    * An app registered a name that the host hasn't declared.
+    * Two apps registered a module for a point that only takes one, even if only one of the two
+      apps is in the release.
+    * An app in the release registered a module that isn't loaded, that doesn't declare the point's
+      behaviour, or that is missing one of its functions.
+    * A point is required and no app in the release has registered a module for it.
+
+  If an app registers a name that you haven't declared in the host yet, you can let it through for
+  now with the `:allow_undeclared` option:
+
+      Rookery.Point.check!(allow_undeclared: [:report_builder])
   """
   @spec check!(keyword()) :: :ok
   def check!(opts \\ []) do
@@ -61,8 +76,10 @@ defmodule Rookery.Point do
   end
 
   @doc """
-  The problems `check!/1` raises for, as sentences, given the declared points, the
-  registrations, and a function that says whether an app is in the release.
+  Returns the problems that `check!/1` would raise an error for, as a list of sentences.
+
+  It takes the points, the registrations, and a function that says whether an app is in the
+  release, so you can use it to test a setup other than the one in your config.
   """
   @spec problems(
           [{atom(), declaration()}],

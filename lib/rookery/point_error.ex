@@ -1,7 +1,9 @@
 defmodule Rookery.PointError do
   @moduledoc """
-  Raised by `Rookery.Point.check!/1` when a declared point or an app's `provides` breaks a rule,
-  naming every problem it found, so a release refuses to start instead of failing at a call.
+  The error that `Rookery.Point.check!/1` raises when it finds something wrong with the points or
+  with the modules that apps registered for them.
+
+  The message lists every problem it found, so you can fix them all at once.
   """
 
   defexception [:problems]

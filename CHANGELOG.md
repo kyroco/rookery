@@ -2,43 +2,59 @@
 
 ## 0.9.0
 
-- The library is now called Rookery. It was called Roost up to 0.8.0, and another library has that name on hex.pm. Nothing else changed. To move, replace each old name with the new one: the dependency `:roost` with `:rookery`, `config :roost` with `config :rookery`, every `Roost` module with `Rookery`, `roost_pages/1` and `roost_routes/1` with `rookery_pages/1` and `rookery_routes/1`, and each app's `roost.exs` with `rookery.exs`, along with the config line that imports those files. The entries below keep the names they were released with.
+The library is now called Rookery. It was called Roost up to version 0.8.0, and it had to change because a different library has the name Roost on hex.pm. The documentation was also rewritten to be easier to read. The code works the same as it did in 0.8.0.
+
+To move from Roost to Rookery, make these changes in your project:
+
+- In `mix.exs`, replace the `:roost` dependency with `{:rookery, "~> 0.9.0"}`.
+- In your config, replace `config :roost` with `config :rookery`.
+- Rename each app's `roost.exs` file to `rookery.exs`, and change the line in `config/config.exs` that loads those files.
+- In your router, replace `roost_pages` with `rookery_pages` and `roost_routes` with `rookery_routes`.
+- Everywhere else, replace the `Roost` module name with `Rookery`, for example `Roost.links/1` with `Rookery.links/1`.
+
+The entries below are about versions that were released as Roost, so they use the old names.
 
 ## 0.8.0
 
-- Points: the host declares the names it calls under `config :roost, :points`, each with a behaviour and either a stand-in or `required: true`, or `many: true` for a point several apps fill. `Roost.point/1` returns the provider in the running release or the stand-in, `Roost.providers/1` returns every provider of a many point, and `Roost.Point.check!/1` refuses at start a name the host does not declare, a provider that is not loaded, does not declare the behaviour or lacks a call, two providers at a one-provider point, a stand-in that lacks a call, and a required point no app fills, naming each in `Roost.PointError`. `Roost.provider/1` is unchanged.
+The host can now declare the names it calls, which are called points. For each point, the host says which behaviour the app's module must follow and what should happen when no app in the release has registered one. It can name a stand-in module, or mark the point as required, or allow several apps to register a module.
+
+- `Roost.point/1` returns the app's module for a point, or the stand-in when no app in the release has one.
+- `Roost.providers/1` returns all of the modules for a point that allows several.
+- `Roost.Point.check!/1` checks every point and every registered module when the host starts. If something is wrong, it raises a `Roost.PointError` that lists all of the problems.
+
+`Roost.provider/1` works the same as before.
 
 ## 0.7.0
 
-- Provided modules: a registration names `provides: [{name, module}]`, and `Roost.provider/1` returns the module an app in the running release provides under that name, or nil when none does, so host code can call an app without naming it. A name two registrations provide raises `ArgumentError` naming both, whether or not they are in the release.
+An app can now register a module under a name, and the host can call that module without knowing which app it came from. The app adds it to its registration with `provides`, and the host gets it from `Roost.provider/1`, which returns `nil` when no app in the release has registered that name. If two apps register the same name, it raises an `ArgumentError` that names them both.
 
 ## 0.6.0
 
-- A link may carry options: `{place, label, path, opts}` registers a keyword list, such as an icon or a line of text, that the host reads as it draws the link. `Roost.links/1` now returns `opts` on every link, `[]` for the three-element form, which is unchanged.
+A link can now have options, such as the name of an icon, that the host reads when it draws the link. Every link that `Roost.links/1` returns now has an `opts` list, which is empty when the link was registered without options. Links that are already registered don't need to change.
 
 ## 0.5.0
 
-- Controller routes: a registration names `routes: [{scope, verb, path, controller, action}]`, and the host writes them into its own scope with `Roost.Router.roost_routes/1`. Each runs the host's pipeline for that scope and then `Roost.Plug`, so a route whose app is not in the running release answers 404.
+An app can now register controller routes, for paths that aren't LiveView pages. The host adds them to its router with `roost_routes/1`. A request goes through the host's own pipeline first, and gets a 404 response when the app isn't in the release.
 
 ## 0.4.0
 
-- A page may carry a live action: `{live_session, path, live_view, action}` opens the page with that action, as Phoenix's `live/3` does, so one page module can serve several paths. The three-element form is unchanged.
+A page can now have a live action, so that one LiveView module can serve several paths. Pages that are already registered don't need to change.
 
 ## 0.3.0
 
-- Background jobs: a registration names Oban crontab entries under `:jobs`, and `Roost.jobs/0` returns those whose worker is in the running release, for the host to add to its schedule.
-- Migrations: a registration names `{repo, path}` under `:migrations`, and `Roost.migrations/1` returns each present app's folder for a repo, for the host to run after its own.
-- `Roost.load_registered/0` loads the registered apps a release carries, for tasks run with `eval`.
-- Phoenix, Phoenix LiveView and Plug are now optional. Without them, `Roost.Panel` and `Roost.Plug` are not compiled, and the rest works.
+- An app can now register scheduled jobs for Oban. `Roost.jobs/0` returns the jobs of the apps in the release, and the host adds them to its schedule.
+- An app can now register a folder of database migrations. `Roost.migrations/1` returns the folders for a repo, and the host runs them after its own migrations.
+- `Roost.load_registered/0` loads the registered apps. It's for tasks that run without starting the release, such as running migrations.
+- Phoenix, Phoenix LiveView and Plug are now optional. Without them, `Roost.Panel` and `Roost.Plug` aren't available, and the rest works the same.
 
 ## 0.2.0
 
-- Page panels: a registration names `panels: [{place, live_component}]`, and a host page marks a named place with `Roost.Panel.place/1`. Each panel renders as a live component with the host's `:context` and the `:place` name. A place no app in the running release fills renders nothing.
-- `Roost.panels/1` returns the panels that fill a place.
+An app can now add panels to the host's pages. The host marks a spot on a page with `Roost.Panel.place/1`, and an app registers a live component for that spot. When no app in the release has registered one, nothing is shown there. `Roost.panels/1` returns the panels for a spot.
 
 ## 0.1.0
 
-- One registration per app, as plain data under `config :roost, :apps`: pages, links and settings.
-- `Roost.Router.roost_pages/1` writes registered pages into the host's `live_session`.
-- `Roost.Plug` answers 404 for a page whose app is not in the running release.
-- `Roost.links/1` and `Roost.settings/0` return only what the apps in the running release bring.
+This was the first version. An app could register its pages, links and settings in one config file.
+
+- `roost_pages/1` adds the registered pages to the host's router.
+- `Roost.Plug` gives a 404 response for a page whose app isn't in the release.
+- `Roost.links/1` and `Roost.settings/0` return the links and settings of the apps in the release.
