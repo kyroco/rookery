@@ -1,5 +1,5 @@
 if Code.ensure_loaded?(Plug) do
-  defmodule Roost.Plug do
+  defmodule Rookery.Plug do
     @moduledoc """
     Answers 404 for a registered page or controller route whose app is not in the running release.
 
@@ -15,12 +15,12 @@ if Code.ensure_loaded?(Plug) do
     def init(opts), do: opts
 
     @impl Plug
-    def call(%Plug.Conn{private: %{roost_module: module}} = conn, _opts) do
-      if Roost.in_release?(module), do: conn, else: not_found(conn)
+    def call(%Plug.Conn{private: %{rookery_module: module}} = conn, _opts) do
+      if Rookery.in_release?(module), do: conn, else: not_found(conn)
     end
 
     def call(%Plug.Conn{private: %{phoenix_live_view: route}} = conn, _opts) do
-      if Roost.in_release?(elem(route, 0)), do: conn, else: not_found(conn)
+      if Rookery.in_release?(elem(route, 0)), do: conn, else: not_found(conn)
     end
 
     def call(conn, _opts), do: conn

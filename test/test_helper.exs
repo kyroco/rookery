@@ -1,2 +1,2 @@
-{:ok, _} = Roost.Test.Endpoint.start_link()
+{:ok, _} = Rookery.Test.Endpoint.start_link()
 ExUnit.start()

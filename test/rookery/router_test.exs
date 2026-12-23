@@ -1,9 +1,9 @@
-defmodule Roost.RouterTest do
+defmodule Rookery.RouterTest do
   use ExUnit.Case, async: true
 
   import Phoenix.ConnTest
 
-  @endpoint Roost.Test.Endpoint
+  @endpoint Rookery.Test.Endpoint
 
   test "a registered page of a present app is written in and renders" do
     conn = get(build_conn(), "/present")
@@ -16,7 +16,7 @@ defmodule Roost.RouterTest do
 
     assert html_response(conn, 200) =~ "A page an app brings, as other"
 
-    route = Enum.find(Phoenix.Router.routes(Roost.Test.Router), &(&1.path == "/present/other"))
+    route = Enum.find(Phoenix.Router.routes(Rookery.Test.Router), &(&1.path == "/present/other"))
     assert elem(route.metadata.phoenix_live_view, 1) == :other
   end
 
@@ -35,17 +35,17 @@ defmodule Roost.RouterTest do
   end
 
   test "a registered page sits in the live_session the registration names" do
-    routes = Phoenix.Router.routes(Roost.Test.Router)
+    routes = Phoenix.Router.routes(Rookery.Test.Router)
     present = Enum.find(routes, &(&1.path == "/present"))
     host = Enum.find(routes, &(&1.path == "/host"))
 
-    assert elem(present.metadata.phoenix_live_view, 0) == Roost.Test.PresentLive
+    assert elem(present.metadata.phoenix_live_view, 0) == Rookery.Test.PresentLive
     assert live_session(present) == live_session(host)
   end
 
   test "the router compiles without warnings for a page module that does not exist" do
-    assert Code.ensure_loaded?(Roost.Test.Router)
-    refute Code.ensure_loaded?(Roost.Test.AbsentLive)
+    assert Code.ensure_loaded?(Rookery.Test.Router)
+    refute Code.ensure_loaded?(Rookery.Test.AbsentLive)
   end
 
   defp live_session(route), do: route.metadata.phoenix_live_view |> elem(3) |> Map.get(:name)

@@ -1,4 +1,4 @@
-defmodule Roost.Test.Greeting do
+defmodule Rookery.Test.Greeting do
   @moduledoc false
   @callback greet(String.t()) :: String.t()
   @callback wave() :: :waved
@@ -6,9 +6,9 @@ defmodule Roost.Test.Greeting do
   @optional_callbacks bow: 0
 end
 
-defmodule Roost.Test.SilentGreeter do
+defmodule Rookery.Test.SilentGreeter do
   @moduledoc false
-  @behaviour Roost.Test.Greeting
+  @behaviour Rookery.Test.Greeting
 
   @impl true
   def greet(_name), do: ""
@@ -17,9 +17,9 @@ defmodule Roost.Test.SilentGreeter do
   def wave, do: :waved
 end
 
-defmodule Roost.Test.Greeter do
+defmodule Rookery.Test.Greeter do
   @moduledoc false
-  @behaviour Roost.Test.Greeting
+  @behaviour Rookery.Test.Greeting
 
   @impl true
   def greet(name), do: "Hello, " <> name
@@ -28,9 +28,9 @@ defmodule Roost.Test.Greeter do
   def wave, do: :waved
 end
 
-defmodule Roost.Test.OtherGreeter do
+defmodule Rookery.Test.OtherGreeter do
   @moduledoc false
-  @behaviour Roost.Test.Greeting
+  @behaviour Rookery.Test.Greeting
 
   @impl true
   def greet(name), do: "Hi, " <> name
@@ -39,12 +39,12 @@ defmodule Roost.Test.OtherGreeter do
   def wave, do: :waved
 end
 
-defmodule Roost.Test.UndeclaredGreeter do
+defmodule Rookery.Test.UndeclaredGreeter do
   @moduledoc false
   def greet(name), do: "Yo, " <> name
   def wave, do: :waved
 end
 
-defmodule Roost.Test.NotABehaviour do
+defmodule Rookery.Test.NotABehaviour do
   @moduledoc false
 end

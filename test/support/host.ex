@@ -1,4 +1,4 @@
-defmodule Roost.Test.PresentLive do
+defmodule Rookery.Test.PresentLive do
   @moduledoc false
   use Phoenix.LiveView
 
@@ -7,7 +7,7 @@ defmodule Roost.Test.PresentLive do
     do: ~H"<p id='present-page'>A page an app brings, as {@live_action || :index}</p>"
 end
 
-defmodule Roost.Test.PresentPanel do
+defmodule Rookery.Test.PresentPanel do
   @moduledoc false
   use Phoenix.LiveComponent
 
@@ -19,7 +19,7 @@ defmodule Roost.Test.PresentPanel do
   end
 end
 
-defmodule Roost.Test.HostLive do
+defmodule Rookery.Test.HostLive do
   @moduledoc false
   use Phoenix.LiveView
 
@@ -27,14 +27,14 @@ defmodule Roost.Test.HostLive do
   def render(assigns) do
     ~H"""
     <p id="host-page">The host's own page</p>
-    <div id="top"><Roost.Panel.place name={:host_top} context={%{who: "Ada"}} /></div>
-    <div id="bottom"><Roost.Panel.place name={:host_bottom} /></div>
-    <div id="unused"><Roost.Panel.place name={:nobody_fills_this} /></div>
+    <div id="top"><Rookery.Panel.place name={:host_top} context={%{who: "Ada"}} /></div>
+    <div id="bottom"><Rookery.Panel.place name={:host_bottom} /></div>
+    <div id="unused"><Rookery.Panel.place name={:nobody_fills_this} /></div>
     """
   end
 end
 
-defmodule Roost.Test.PresentController do
+defmodule Rookery.Test.PresentController do
   @moduledoc false
   use Phoenix.Controller, formats: [:html]
 
@@ -42,12 +42,12 @@ defmodule Roost.Test.PresentController do
   def create(conn, _params), do: Plug.Conn.send_resp(conn, 201, "Made by a route an app brings")
 end
 
-defmodule Roost.Test.Router do
+defmodule Rookery.Test.Router do
   @moduledoc false
   use Phoenix.Router
 
   import Phoenix.LiveView.Router
-  import Roost.Router, only: [roost_pages: 1, roost_routes: 1]
+  import Rookery.Router, only: [rookery_pages: 1, rookery_routes: 1]
 
   pipeline :browser do
     plug :fetch_session
@@ -57,19 +57,19 @@ defmodule Roost.Test.Router do
     pipe_through :browser
 
     live_session :main do
-      live "/host", Roost.Test.HostLive
-      roost_pages(:main)
+      live "/host", Rookery.Test.HostLive
+      rookery_pages(:main)
     end
 
-    get "/host-route", Roost.Test.PresentController, :show
-    roost_routes(:main)
+    get "/host-route", Rookery.Test.PresentController, :show
+    rookery_routes(:main)
   end
 end
 
-defmodule Roost.Test.Endpoint do
+defmodule Rookery.Test.Endpoint do
   @moduledoc false
-  use Phoenix.Endpoint, otp_app: :roost
+  use Phoenix.Endpoint, otp_app: :rookery
 
-  plug Plug.Session, store: :cookie, key: "_roost_test", signing_salt: "roost-test-session"
-  plug Roost.Test.Router
+  plug Plug.Session, store: :cookie, key: "_rookery_test", signing_salt: "rookery-test-session"
+  plug Rookery.Test.Router
 end
