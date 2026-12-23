@@ -1,18 +1,18 @@
-defmodule Roost.Router do
+defmodule Rookery.Router do
   @moduledoc """
   Writes registered pages into the host's router.
 
-  Call `roost_pages/1` inside a `live_session` of the host's router:
+  Call `rookery_pages/1` inside a `live_session` of the host's router:
 
-      import Roost.Router, only: [roost_pages: 1]
+      import Rookery.Router, only: [rookery_pages: 1]
 
       live_session :main, on_mount: [MyAppWeb.RequireSignIn] do
         live "/account", AccountLive
-        roost_pages(:main)
+        rookery_pages(:main)
       end
 
   Every page registered to that `live_session` is written in, for every registered app, because
-  one build serves every release. Each page goes through `Roost.Plug`, which answers 404 when its
+  one build serves every release. Each page goes through `Rookery.Plug`, which answers 404 when its
   app is not in the running release.
 
   The host is compiled before the apps that depend on it, so the page modules do not exist yet
@@ -25,35 +25,35 @@ defmodule Roost.Router do
 
   @doc """
   Writes in the controller routes registered to `scope`, inside the host's own `scope` block, so
-  each runs the host's pipeline for that scope and then `Roost.Plug`, which answers 404 when the
+  each runs the host's pipeline for that scope and then `Rookery.Plug`, which answers 404 when the
   route's app is not in the running release.
   """
-  defmacro roost_routes(scope) when is_atom(scope) do
+  defmacro rookery_routes(scope) when is_atom(scope) do
     routes =
-      for {_app, registration} <- Roost.registered(),
+      for {_app, registration} <- Rookery.registered(),
           {^scope, verb, path, controller, action} <- Keyword.get(registration, :routes, []),
           do: {verb, path, controller, action}
 
     written =
       for {verb, path, controller, action} <- routes do
         {verb, [],
-         [path, controller, action, [private: Macro.escape(%{roost_module: controller})]]}
+         [path, controller, action, [private: Macro.escape(%{rookery_module: controller})]]}
       end
 
     quote do
       @compile {:no_warn_undefined, unquote(routes |> Enum.map(&elem(&1, 2)) |> Enum.uniq())}
 
       scope "/", alias: false do
-        pipe_through(Roost.Plug)
+        pipe_through(Rookery.Plug)
         unquote_splicing(written)
       end
     end
   end
 
   @doc "Writes in the pages registered to `live_session`."
-  defmacro roost_pages(live_session) when is_atom(live_session) do
+  defmacro rookery_pages(live_session) when is_atom(live_session) do
     pages =
-      for {_app, registration} <- Roost.registered(),
+      for {_app, registration} <- Rookery.registered(),
           page <- Keyword.get(registration, :pages, []),
           elem(page, 0) == live_session,
           do: page_route(page)
@@ -69,7 +69,7 @@ defmodule Roost.Router do
       @compile {:no_warn_undefined, unquote(Enum.map(pages, &elem(&1, 1)) |> Enum.uniq())}
 
       scope "/", alias: false do
-        pipe_through(Roost.Plug)
+        pipe_through(Rookery.Plug)
         unquote_splicing(routes)
       end
     end

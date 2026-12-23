@@ -1,6 +1,6 @@
-defmodule Roost.PointError do
+defmodule Rookery.PointError do
   @moduledoc """
-  Raised by `Roost.Point.check!/1` when a declared point or an app's `provides` breaks a rule,
+  Raised by `Rookery.Point.check!/1` when a declared point or an app's `provides` breaks a rule,
   naming every problem it found, so a release refuses to start instead of failing at a call.
   """
 

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.9.0
+
+- The library is now called Rookery. It was called Roost up to 0.8.0, and another library has that name on hex.pm. Nothing else changed. To move, replace each old name with the new one: the dependency `:roost` with `:rookery`, `config :roost` with `config :rookery`, every `Roost` module with `Rookery`, `roost_pages/1` and `roost_routes/1` with `rookery_pages/1` and `rookery_routes/1`, and each app's `roost.exs` with `rookery.exs`, along with the config line that imports those files. The entries below keep the names they were released with.
+
 ## 0.8.0
 
 - Points: the host declares the names it calls under `config :roost, :points`, each with a behaviour and either a stand-in or `required: true`, or `many: true` for a point several apps fill. `Roost.point/1` returns the provider in the running release or the stand-in, `Roost.providers/1` returns every provider of a many point, and `Roost.Point.check!/1` refuses at start a name the host does not declare, a provider that is not loaded, does not declare the behaviour or lacks a call, two providers at a one-provider point, a stand-in that lacks a call, and a required point no app fills, naming each in `Roost.PointError`. `Roost.provider/1` is unchanged.

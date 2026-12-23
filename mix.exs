@@ -1,11 +1,11 @@
-defmodule Roost.MixProject do
+defmodule Rookery.MixProject do
   use Mix.Project
 
-  @version "0.8.0"
+  @version "0.9.0"
 
   def project do
     [
-      app: :roost,
+      app: :rookery,
       version: @version,
       elixir: "~> 1.17",
       elixirc_paths: elixirc_paths(Mix.env()),
@@ -16,7 +16,7 @@ defmodule Roost.MixProject do
           "and settings to a host web app, and none of it shows when the app is not in the release.",
       package: package(),
       docs: docs(),
-      source_url: "https://github.com/kyroco/roost"
+      source_url: "https://github.com/kyroco/rookery"
     ]
   end
 
@@ -38,12 +38,12 @@ defmodule Roost.MixProject do
   defp package do
     [
       licenses: ["Apache-2.0"],
-      links: %{"GitHub" => "https://github.com/kyroco/roost"},
+      links: %{"GitHub" => "https://github.com/kyroco/rookery"},
       files: ~w(lib mix.exs README.md LICENSE CHANGELOG.md .formatter.exs)
     ]
   end
 
   defp docs do
-    [main: "readme", extras: ["README.md", "CHANGELOG.md"], source_ref: "v#{@version}"]
+    [main: "readme", extras: ["README.md", "CHANGELOG.md", "LICENSE"], source_ref: "v#{@version}"]
   end
 end

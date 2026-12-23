@@ -1,29 +1,29 @@
-defmodule Roost do
+defmodule Rookery do
   @moduledoc """
   One registration per app.
 
-  An app registers itself once, as plain data, under the `:roost` application's `:apps` key,
+  An app registers itself once, as plain data, under the `:rookery` application's `:apps` key,
   keyed by its own OTP application name:
 
       import Config
 
-      config :roost, :apps,
+      config :rookery, :apps,
         my_app: [
           pages: [{:main, "/reports", MyApp.ReportsLive}],
           links: [{:sidebar, "Reports", "/reports"}],
           settings: [{:report_limit, "Reports kept per account", 100}]
         ]
 
-  Keep that in a file inside the app (for example `apps/my_app/roost.exs`) and have the host's
+  Keep that in a file inside the app (for example `apps/my_app/rookery.exs`) and have the host's
   `config/config.exs` import every such file, so the host never names an app:
 
-      for registration <- Path.wildcard(Path.expand("../apps/*/roost.exs", __DIR__)) do
+      for registration <- Path.wildcard(Path.expand("../apps/*/rookery.exs", __DIR__)) do
         import_config registration
       end
 
-  The host's router writes every registered page in when it is built (`Roost.Router`). At run
+  The host's router writes every registered page in when it is built (`Rookery.Router`). At run
   time a page, link or setting shows only while its app is in the running release
-  (`present?/1`); a page whose app is absent answers 404 (`Roost.Plug`).
+  (`present?/1`); a page whose app is absent answers 404 (`Rookery.Plug`).
 
   ## A registration
 
@@ -32,15 +32,15 @@ defmodule Roost do
       needs no reload. `{live_session, path, live_view, action}` opens the page with that live
       action, as Phoenix's `live/3` does, so one page module can serve several paths.
     * `:routes` - `{scope, verb, path, controller, action}`: a controller route the host writes
-      into its own scope of that name with `Roost.Router.roost_routes/1`, behind that scope's
+      into its own scope of that name with `Rookery.Router.rookery_routes/1`, behind that scope's
       pipeline, for a path that is not a LiveView page, such as a form post or a file.
     * `:links` - `{place, label, path}`: a link the host draws at a named place, such as a menu.
       `{place, label, path, opts}` adds a keyword list the host reads as it draws the link, such
-      as an icon or a line of text; roost passes it through untouched.
+      as an icon or a line of text; rookery passes it through untouched.
     * `:settings` - `{key, label, default}`: a setting the host shows. Its value is the app's own
       application env under `key`, else `default`.
     * `:panels` - `{place, live_component}`: a panel that fills a named place on a host page
-      (`Roost.Panel.place/1`). A place no app fills shows nothing.
+      (`Rookery.Panel.place/1`). A place no app fills shows nothing.
     * `:jobs` - Oban crontab entries, `{expression, worker}` or `{expression, worker, opts}`,
       that the host adds to its schedule (`jobs/0`).
     * `:migrations` - `{repo, path}`: a migrations folder inside the app that the host runs on
@@ -52,9 +52,9 @@ defmodule Roost do
   ## Points
 
   The host may declare the names it calls as points, each with a behaviour and either a stand-in
-  or `required: true` (`Roost.Point`). An app then fills only a point the host declares, its
+  or `required: true` (`Rookery.Point`). An app then fills only a point the host declares, its
   module declares the point's behaviour, `point/1` answers with the stand-in when no app in the
-  release fills it, and `Roost.Point.check!/1` refuses at start a provider that is missing, lacks
+  release fills it, and `Rookery.Point.check!/1` refuses at start a provider that is missing, lacks
   a call or fills a point the host never declared.
   """
 
@@ -83,7 +83,7 @@ defmodule Roost do
   Returns every registration the configuration holds, whether or not its app is in the release.
   """
   @spec registered() :: [{atom(), registration()}]
-  def registered, do: Application.get_env(:roost, :apps, [])
+  def registered, do: Application.get_env(:rookery, :apps, [])
 
   @doc "Returns the registrations of the apps in the running release."
   @spec present() :: [{atom(), registration()}]
@@ -164,7 +164,7 @@ defmodule Roost do
 
   Raises `ArgumentError` when the host declares no point `name`, when the point takes several
   providers (use `providers/1`), or when it is required and no app in the release fills it, which
-  `Roost.Point.check!/1` refuses at start.
+  `Rookery.Point.check!/1` refuses at start.
   """
   @spec point(atom()) :: module()
   def point(name) when is_atom(name) do
@@ -196,7 +196,7 @@ defmodule Roost do
   end
 
   defp declaration!(name) do
-    case Keyword.fetch(Roost.Point.declared(), name) do
+    case Keyword.fetch(Rookery.Point.declared(), name) do
       {:ok, declaration} -> declaration
       :error -> raise ArgumentError, "#{inspect(name)} is not a point the host declares"
     end
@@ -234,7 +234,7 @@ defmodule Roost do
   """
   @spec load_registered() :: :ok
   def load_registered do
-    _ = Application.load(:roost)
+    _ = Application.load(:rookery)
 
     for {app, _registration} <- registered() do
       _ = Application.load(app)

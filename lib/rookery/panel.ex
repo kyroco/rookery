@@ -1,15 +1,15 @@
 if Code.ensure_loaded?(Phoenix.Component) do
-  defmodule Roost.Panel do
+  defmodule Rookery.Panel do
     @moduledoc """
     Named places on a host page that apps fill with panels.
 
     The host marks a place on a LiveView page and passes whatever the panels need:
 
-        <Roost.Panel.place name={:account_page} context={%{account_id: @account_id}} />
+        <Rookery.Panel.place name={:account_page} context={%{account_id: @account_id}} />
 
     An app fills it through its registration, with a `Phoenix.LiveComponent`:
 
-        config :roost, :apps,
+        config :rookery, :apps,
           my_app: [panels: [{:account_page, MyApp.AccountPanel}]]
 
     Each panel is rendered as a live component, so it keeps its own state and handles its own
@@ -24,13 +24,13 @@ if Code.ensure_loaded?(Phoenix.Component) do
     attr :context, :map, default: %{}, doc: "what the host passes to each panel"
 
     def place(assigns) do
-      assigns = assign(assigns, :panels, Roost.panels(assigns.name))
+      assigns = assign(assigns, :panels, Rookery.panels(assigns.name))
 
       ~H"""
       <.live_component
         :for={panel <- @panels}
         module={panel.component}
-        id={"roost-#{@name}-#{panel.app}"}
+        id={"rookery-#{@name}-#{panel.app}"}
         place={@name}
         context={@context}
       />

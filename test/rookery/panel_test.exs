@@ -1,23 +1,23 @@
-defmodule Roost.PanelTest do
+defmodule Rookery.PanelTest do
   use ExUnit.Case, async: true
 
   import Phoenix.ConnTest
 
-  @endpoint Roost.Test.Endpoint
+  @endpoint Rookery.Test.Endpoint
 
   describe "panels/1" do
     test "returns the panels present apps register for a place" do
-      assert Roost.panels(:host_top) == [
-               %{app: :roost, place: :host_top, component: Roost.Test.PresentPanel}
+      assert Rookery.panels(:host_top) == [
+               %{app: :rookery, place: :host_top, component: Rookery.Test.PresentPanel}
              ]
     end
 
     test "leaves out a panel whose app is not in the release" do
-      assert Roost.panels(:host_bottom) == []
+      assert Rookery.panels(:host_bottom) == []
     end
 
     test "returns nothing for a place no app fills" do
-      assert Roost.panels(:nobody_fills_this) == []
+      assert Rookery.panels(:nobody_fills_this) == []
     end
   end
 

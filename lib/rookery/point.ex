@@ -1,10 +1,10 @@
-defmodule Roost.Point do
+defmodule Rookery.Point do
   @moduledoc """
   Points the host declares, and the check that holds every app's `provides` to them.
 
-  A point is a name the host calls, declared once by the host under `config :roost, :points`:
+  A point is a name the host calls, declared once by the host under `config :rookery, :points`:
 
-      config :roost, :points,
+      config :rookery, :points,
         checkout: [behaviour: MyHost.Checkout, stand_in: MyHost.Checkout.None],
         payments: [behaviour: MyHost.Payments, required: true],
         account_deleted: [behaviour: MyHost.AccountDeleted, many: true]
@@ -17,7 +17,7 @@ defmodule Roost.Point do
       crash.
     * `required: true` - in place of a stand-in: the release refuses to start when no app in it
       fills the point.
-    * `many: true` - several apps may fill the point, and `Roost.providers/1` returns them all.
+    * `many: true` - several apps may fill the point, and `Rookery.providers/1` returns them all.
       With none, the host gets an empty list, so a stand-in is not needed.
 
   An app's registration names a point it fills with `provides: [{name, module}]`. It can only
@@ -36,11 +36,11 @@ defmodule Roost.Point do
 
   @doc "Returns every point the host declares, in the order declared."
   @spec declared() :: [{atom(), declaration()}]
-  def declared, do: Application.get_env(:roost, :points, [])
+  def declared, do: Application.get_env(:rookery, :points, [])
 
   @doc """
   Checks the declared points and every registration's `provides` against them, and raises
-  `Roost.PointError` naming every problem when there is one:
+  `Rookery.PointError` naming every problem when there is one:
 
     * a point whose behaviour is not loaded, whose stand-in is missing or lacks a call, or that
       has both or neither of a stand-in and `required: true` (a `many` point may have neither);
@@ -54,9 +54,9 @@ defmodule Roost.Point do
   """
   @spec check!(keyword()) :: :ok
   def check!(opts \\ []) do
-    case problems(declared(), Roost.registered(), &Roost.present?/1, opts) do
+    case problems(declared(), Rookery.registered(), &Rookery.present?/1, opts) do
       [] -> :ok
-      problems -> raise Roost.PointError, problems: problems
+      problems -> raise Rookery.PointError, problems: problems
     end
   end
 
@@ -66,7 +66,7 @@ defmodule Roost.Point do
   """
   @spec problems(
           [{atom(), declaration()}],
-          [{atom(), Roost.registration()}],
+          [{atom(), Rookery.registration()}],
           (atom() -> boolean()),
           keyword()
         ) :: [String.t()]
